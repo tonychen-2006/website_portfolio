@@ -89,6 +89,26 @@ const projects: Project[] = [
     category: "design-team",
   },
   {
+    id: 10,
+    title: "AyrenOS — Cortex-M3 RTOS",
+    summary: "From-scratch, statically allocated real-time kernel for the STM32 Nucleo-F103RB, with priority scheduling and synchronization.",
+    description: [
+      "Built a bare-metal Cortex-M3 RTOS in C and ARM assembly for the STM32 Nucleo-F103RB, supporting eight application tasks with caller-owned stacks and storage, without a heap or C runtime library.",
+      "Implemented priority-based preemptive scheduling with round-robin rotation among equal-priority tasks, SysTick timing, PendSV context switching, SVC startup, and a low-power idle task.",
+      "Added fixed-size message queues, counting semaphores, and mutexes with chained priority inheritance, timeout handling, deadlock checks, and nonblocking queue/semaphore APIs for interrupt handlers.",
+      "Implemented stack canaries, stack-usage diagnostics, and HardFault register capture; added host tests with undefined-behavior checking and QEMU Cortex-M3 tests for preemption, register preservation, and blocking synchronization at -O0 and -O2.",
+    ],
+    tools: ["C", "ARM Assembly", "Cortex-M3", "STM32", "CMake", "ARM GCC", "QEMU", "Python"],
+    images: [
+      {
+        src: "/projects/rtos/rtos.png",
+        alt: "AyrenOS RTOS GitHub repository showing the kernel and Cortex-M3 port source directories",
+      },
+    ],
+    githubUrl: "https://github.com/Ayrenos/ayrenos-rtos",
+    category: "personal",
+  },
+  {
     id: 4,
     title: "GPS Telemetry Firmware",
     summary: "FreeRTOS firmware thread parsing live GPS data from NMEA sentences and broadcasting positions over CAN.",
