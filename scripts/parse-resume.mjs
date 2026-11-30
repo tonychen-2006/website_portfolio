@@ -93,6 +93,7 @@ const COMPANY_URL_MAP = [
   { match: 'ubc solar',  url: 'https://ubcsolar.com'           },
   { match: 'verdi',      url: 'https://www.verdi.ag'           },
   { match: 'eim',        url: 'https://eimtechnology.com'      },
+  { match: 'astera',     url: 'https://www.asteralabs.com'     },
 ];
 
 // Return the URL whose keyword appears in the company name (case-insensitive).
@@ -127,9 +128,19 @@ function findCompanyUrl(company) {
 
 const DATE_RE = /(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+)?\d{4}\s*[—\-–]\s*(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+)?(?:\d{4}|Present|Current|Ongoing)/i;
 
+// Experience entries may also use a single upcoming date, e.g. "Incoming Jan 2027".
+// Kept separate from DATE_RE so education's "Expected May 2028" is not affected.
+const EXP_DATE_RE = new RegExp(
+  DATE_RE.source + '|(?:Incoming|Upcoming|Starting)\\s+(?:[A-Za-z]{3,9}\\s+)?\\d{4}',
+  'i'
+);
+
 const SECTION_START_RE = /\b(WORK\s+EXPERIENCE|EXPERIENCE|EMPLOYMENT|WORK\s+HISTORY|INTERNSHIP)/i;
 const SECTION_STOP_RE  = /^(EDUCATION|PROJECTS?|SKILLS?|TECHNICAL\s+SKILLS?|PUBLICATIONS?|AWARDS?|CERTIFICATIONS?|VOLUNTEER|LEADERSHIP|ACTIVITIES|REFERENCES?|LANGUAGES?|INTERESTS?|HOBBIES|SUMMARY|OBJECTIVE|PROFILE|RESEARCH|EXTRACURRICULAR|INVOLVEMENT)S?$/i;
 const BULLET_RE        = /^[•●\-*–▪►]\s*/;
+// An all-caps line inside the section (e.g. "STUDENT ENGINEERING TEAMS") is a
+// sub-heading: it ends the previous entry's bullets but does not end the section.
+const SUBHEADING_RE    = /^[A-Z][A-Z&/ ]{3,}$/;
 
 let start = -1;
 let end   = allLines.length;
@@ -157,10 +168,10 @@ while (i < section.length) {
   const line = section[i].trim();
 
   // Skip standalone bullet lines when scanning for entry headers
-  if (BULLET_RE.test(line)) { i++; continue; }
+  if (BULLET_RE.test(line) || SUBHEADING_RE.test(line)) { i++; continue; }
 
   const nextLine      = i + 1 < section.length ? section[i + 1].trim() : '';
-  const nextDateMatch = nextLine.match(DATE_RE);
+  const nextDateMatch = nextLine.match(EXP_DATE_RE);
 
   if (nextDateMatch) {
     // ── Format A: Company line (i), then Role + Date line (i+1) ──────
@@ -179,9 +190,9 @@ while (i < section.length) {
     const achievements = [];
     while (i < section.length) {
       const bl         = section[i].trim();
-      const followDate = i + 1 < section.length ? section[i + 1].trim().match(DATE_RE) : null;
+      const followDate = i + 1 < section.length ? section[i + 1].trim().match(EXP_DATE_RE) : null;
 
-      if (SECTION_STOP_RE.test(bl)) break;
+      if (SECTION_STOP_RE.test(bl) || SUBHEADING_RE.test(bl)) break;
       // Non-bullet line whose NEXT line has a date → we've hit the next entry header
       if (!BULLET_RE.test(bl) && followDate) break;
 
@@ -216,7 +227,7 @@ while (i < section.length) {
   }
 
   // ── Format B: Role + Date on the same line (fallback) ────────────
-  const sameDateMatch = line.match(DATE_RE);
+  const sameDateMatch = line.match(EXP_DATE_RE);
   if (sameDateMatch) {
     const period  = sameDateMatch[0];
     const role    = line.slice(0, line.indexOf(period)).trim();

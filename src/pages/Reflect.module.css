@@ -145,6 +145,17 @@
   white-space: pre-line;
 }
 
+/* Indented lines inside post text: keep leading indentation */
+.indentLine {
+  white-space: pre-wrap;
+}
+
+.codeLine {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
 .readMore {
   display: inline-block;
   margin-top: 0.3rem;

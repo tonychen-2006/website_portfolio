@@ -26,6 +26,141 @@ const TABS: { label: string; value: Category }[] = [
 
 const posts: Post[] = [
   {
+    slug: "building-my-own-rtos",
+    date: "August 2026",
+    title: "Building a Cortex RTOS-M3",
+    content: [
+      {
+        type: "text",
+        value:
+          "In past experiences, I used FreeRTOS on the solar car and Zephyr at Verdi, but in both cases the kernel was a black box, I called xTaskCreate() or k_thread_create() " +
+          "and trusted that the tasks would run independently. I hoped to understand what actually happens underneath, so I wrote my own small preemptive RTOS for the " +
+          "STM32 Nucleo-F103RB (Cortex-M3), from scratch in C and ARM assembly. It has no heap and no C runtime library: every task stack, queue buffer and " +
+          "control block is allocated statically by the caller. The kernel and Cortex-M3 port are about 1,200 lines and support eight application tasks plus an idle task, " +
+          "priority-based preemptive scheduling, message queues, counting semaphores, and mutexes with priority inheritance. " +
+          "This post walks through the three parts that taught me the most: the context switch, the scheduler, and priority inheritance.",
+      },
+
+      // ── Context switch ───────────────────────────────────────────
+      {
+        type: "text",
+        value:
+          "\nFaking a Task's First Context Switch" +
+          "\nOn the Cortex-M3, when an exception fires, the hardware automatically pushes eight registers (R0-R3, R12, LR, PC, xPSR) onto the current stack. " +
+          "The other eight (R4-R11) are my responsibility. The trick to starting a brand new task is to build a stack that looks as if the task had already " +
+          "been interrupted, so the very first 'restore' launches it. task_port_prepare_stack() does exactly that:" +
+          "\n\n    sp -= 16;                              // 8 software + 8 hardware words" +
+          "\n    sp[8]  = (uint32_t)config->argument;   // R0: the task's argument" +
+          "\n    sp[13] = (uint32_t)task_return_trap;   // LR: panic if a task returns" +
+          "\n    sp[14] = (uint32_t)config->entry & ~1u;// PC: task entry point" +
+          "\n    sp[15] = 1u << 24;                     // xPSR: Thumb bit set" +
+          "\n\nThe Thumb bit in xPSR matters: the Cortex-M3 only executes Thumb code, so returning to a frame without it faults immediately.",
+      },
+      {
+        type: "image",
+        src: "/reflect/rtos_reflect/initial_stack_frame.svg",
+        alt: "Diagram of a new RTOS task stack: hardware frame, software frame, fill pattern and canary",
+        description:
+          "Layout of a freshly created task stack. The top eight words are the hardware exception frame that the CPU pops on exception return; " +
+          "below it are R4-R11, which PendSV restores in software. task->sp points at R4 and is the first member of the task control block, " +
+          "so the assembly can load it with a single instruction. The rest of the stack is filled with 0xA5A5A5A5, and stack[0] holds a 0xC0DEF00D canary.",
+      },
+      {
+        type: "text",
+        value:
+          "\nPendSV and SysTick" +
+          "\nEvery millisecond, the SysTick advances the tick count, and wakes any sleeping tasks whose deadline has passed, while it pends a PendSV exception. " +
+          "PendSV is set to the lowest priority, so the actual switch only happens after every other interrupt has finished. The handler is short:" +
+          "\n\n    mrs   r0, psp              @ outgoing task's stack pointer" +
+          "\n    stmdb r0!, {r4-r11}        @ save the software frame" +
+          "\n    str   r0, [r2]             @ task->sp = r0" +
+          "\n    bl    scheduler_select     @ pick the next task" +
+          "\n    ldr   r2, [r1]             @ r2 = scheduler_current (new)" +
+          "\n    ldr   r0, [r2]             @ r0 = next->sp" +
+          "\n    ldmia r0!, {r4-r11}        @ restore its software frame" +
+          "\n    msr   psp, r0" +
+          "\n    bx    lr                   @ hardware pops the rest" +
+          "\n\nTasks run on the process stack (PSP), while interrupts use the main stack (MSP), so an interrupt never eats into a task's stack budget. " +
+          "Before saving anything, PendSV also checks that the outgoing PSP is inside the task's stack and 8-byte aligned. If it is not, the kernel panics " +
+          "instead of corrupting a neighbouring task. The very first task is started by an SVC instruction, which loads the first task's frame and returns " +
+          "with EXC_RETURN = 0xFFFFFFFD (thread mode, PSP).",
+      },
+
+      // ── Scheduler ───────────────────────────────────────────────
+      {
+        type: "text",
+        value:
+          "\nThe Scheduler" +
+          "\nscheduler_select() picks the highest-priority READY task. To give equal-priority tasks a fair share, it starts scanning from the task after " +
+          "the current one, so ties rotate round-robin on every tick:" +
+          "\n\n    task_control_t *next = &idle_task;   // priority 0" +
+          "\n    for (i = 0; i < count; ++i) {" +
+          "\n        task = tasks[(start + i) % count];" +
+          "\n        if (task->state == TASK_READY && task->priority > next->priority)" +
+          "\n            next = task;" +
+          "\n    }" +
+          "\n\nIf nothing is ready, the idle task runs WFI to sleep the core until the next interrupt. " +
+          "With at most nine tasks, a linear scan is simpler and fast enough; a bitmap of ready priorities would be the next step if the task count grew. " +
+          "One subtle detail is tick wraparound: the 32-bit tick counter overflows after about 49 days at 1 kHz, so deadlines are compared with " +
+          "unsigned subtraction, (now - deadline) <= TASK_WAIT_MAX, instead of now >= deadline.",
+      },
+
+      // ── Priority inheritance ────────────────────────────────────
+      {
+        type: "text",
+        value:
+          "\nPriority Inversion and Inheritance" +
+          "\nThe hardest part was mutexes. The classic failure is priority inversion: a low-priority task holds a mutex, a high-priority task blocks on it, " +
+          "and a medium-priority task preempts the low one, so the high-priority task waits on a task it should never wait on. This famously " +
+          "caused the Mars Pathfinder resets. The fix is priority inheritance: while a task holds a mutex that someone is waiting on, it temporarily runs at the " +
+          "waiter's priority." +
+          "\n\nThe kernel recomputes every task's effective priority from scratch whenever a task blocks, wakes, or unlocks. Each pass lets blocked tasks donate " +
+          "their priority to the owner of the mutex they are waiting on, and the passes repeat until nothing changes. That handles chains (A waits on B, " +
+          "who waits on C, so C inherits A's priority) and tasks that hold several mutexes, and donations disappear automatically when a wait times out:" +
+          "\n\n    if (task->state == TASK_BLOCKED && task->wait_kind == TASK_WAIT_MUTEX) {" +
+          "\n        owner = ((mutex_t *)task->wait_object)->owner;" +
+          "\n        if (owner->priority < task->priority) {" +
+          "\n            owner->priority = task->priority;" +
+          "\n            changed = true;" +
+          "\n        }" +
+          "\n    }" +
+          "\n\nBefore blocking, mutex_lock() also follows the ownership chain. If it leads back to the calling task, the lock would deadlock forever, " +
+          "so it returns TASK_ERR_DEADLOCK instead. On unlock, ownership is handed directly to the highest-priority waiter (oldest first on ties), " +
+          "so a third task cannot grab the mutex in between.",
+      },
+
+      // ── Testing ─────────────────────────────────────────────────
+      {
+        type: "text",
+        value:
+          "\nTesting a Kernel" +
+          "\nKernel bugs tend to show up as random HardFaults far from their cause, so I tested at two levels. Host tests compile the kernel logic with " +
+          "-fsanitize=undefined and check creation, scheduling, tick wraparound, queues, semaphores, mutexes and stack accounting. Then the real " +
+          "context-switch code runs on an emulated Cortex-M3 in QEMU, at both -O0 and -O2, since optimization changes which registers the compiler keeps " +
+          "values in. One test fills R4-R11 with known values in assembly, yields, and checks that every register survived the switch." +
+          "\n\n    PASS: creation, scheduling, wraparound, critical sections, queues, semaphores, mutexes, stacks" +
+          "\n    QEMU -O0" +
+          "\n    PASS: Cortex-M3 startup, preemption, yield/registers, sleep/idle, blocking queues," +
+          "\n          timeouts, semaphores, priority inheritance, stack usage" +
+          "\n    QEMU -O2" +
+          "\n    PASS: (same suite)" +
+          "\n\nFor debugging on hardware, the HardFault handler records CFSR, HFSR, the fault addresses and the stacked registers into a kernel_fault " +
+          "struct, so a breakpoint in kernel_panic() shows exactly which instruction faulted and why.",
+      },
+
+      // ── Wrap-up ─────────────────────────────────────────────────
+      {
+        type: "text",
+        value:
+          "\nWhat I learned from this project" +
+          "\nWriting the kernel changed how I use FreeRTOS and Zephyr at work. I now know why ISR-safe API variants exist (an interrupt cannot block), " +
+          "why PendSV has to be the lowest-priority exception, and what a stack overflow actually looks like in memory. " +
+          "The full source is on GitHub at github.com/Ayrenos/ayrenos-rtos.",
+      },
+    ],
+    category: "projects",
+  },
+  {
     slug: "pid-controller-logic-cruise-control",
     date: "March 2026",
     title: "Understanding PID Control Logic for Cruise Control",
@@ -678,6 +813,17 @@ function renderText(text: string): ReactNode[] {
       );
     }
     if (isNonEmpty) foundNonEmpty = true;
+    // Lines indented by 4+ spaces keep their indentation. Code-like ones (not
+    // sub-bullets and not prose sentences ending in ".") also get a monospace font.
+    if (line.startsWith("    ")) {
+      const isProse = /^[◦•]/.test(trimmed) || trimmed.endsWith(".");
+      return (
+        <span key={i}>
+          {i > 0 && "\n"}
+          <span className={isProse ? styles.indentLine : styles.codeLine}>{line}</span>
+        </span>
+      );
+    }
     return (
       <span key={i}>
         {i > 0 && "\n"}{line}

@@ -7,13 +7,25 @@ import type { Education } from "./education";
 const resumeExperiences: Experience[] = [
   {
     "id": 1,
+    "role": "Firmware Engineer Intern",
+    "company": "Astera Labs",
+    "companyUrl": "https://www.asteralabs.com",
+    "location": "Vancouver, BC",
+    "period": "Incoming Jan 2027",
+    "achievements": [
+      "Develop firmware and microcontroller subsystems for Astera Labs’ SoC and systems products."
+    ],
+    "tags": []
+  },
+  {
+    "id": 2,
     "role": "Firmware Developer Intern",
     "company": "Verdi",
     "companyUrl": "https://www.verdi.ag",
     "location": "Vancouver, BC",
     "period": "Jan 2026 – Apr 2026",
     "achievements": [
-      "Led migration of an embedded C codebase from FreeRTOS to Zephyr RTOS, re-architecting task scheduling and driver interfaces and adapting CMake builds and device-tree overlays for multi-board support.",
+      "Migrated STM32 micro-valve firmware from FreeRTOS to Zephyr RTOS, restructuring task scheduling, peripheral drivers, and build infrastructure using CMake and Devicetree overlays to support multiple hardware platforms.",
       "Implemented real-time micro-valve control using GPIO and RTOS threads, with safe boot, continuous state recovery, and watchdog-supervised operation.",
       "Integrated a LoRa radio module, implementing hardware initialization, packet handling, and RTOS-safe asyn- chronous message processing.",
       "Built GitHub Actions CI pipeline for board-specific builds, unit tests, and automated clang-format on pull requests."
@@ -21,33 +33,31 @@ const resumeExperiences: Experience[] = [
     "tags": []
   },
   {
-    "id": 2,
+    "id": 3,
     "role": "Embedded Systems Engineer Intern",
     "company": "EIM Technologies",
     "companyUrl": "https://eimtechnology.com",
     "location": "Richmond, BC",
     "period": "May 2026 – Aug 2026",
     "achievements": [
-      "Engineered an educational audio DSP platform, prototyping the analog circuitry and writing STM32 firmware to demonstrate AUX/ADC acquisition, FFT spectrum analysis, and FIR/IIR digital filtering.",
-      "Developed an FPGA–STM32 processing system, partitioning high-speed sampling, triggering, timestamping, and parallel preprocessing onto FPGA logic while an STM32 manages configuration and data transfer over SPI and custom hardware prototype in KiCad"
+      "Engineered an educational audio DSP platform, prototyping analog circuitry and STM32 firmware for AUX/ADC acquisition, FFT spectrum analysis, FIR/IIR filtering, and real-time reconstruction of processed audio signals.",
+      "Developed a DMA-driven audio processing pipeline with continuous sample buffering, real-time signal acquisition, and frequency spectrum visualization on an LCD display."
     ],
     "tags": []
   },
   {
-    "id": 3,
+    "id": 4,
     "role": "Senior Embedded Systems Designer",
     "company": "UBC Solar Racing",
     "companyUrl": "https://ubcsolar.com",
     "location": "Vancouver, BC",
     "period": "Sep 2024 – Present",
     "achievements": [
-      "Led firmware development for the Motor Control subsystem, implementing vehicle drive-state (drive/reverse/park) control as a safety-critical state machine using ADC-based potentiometer input, CAN handling, and motor- controller actuation through I ² C-controlled DAC and GPIO control.",
+      "Led firmware development for the Motor Control subsystem, implementing vehicle drive-state (drive/reverse/park) control as a safety-critical state machine using ADC-based hall-effect sensor input, CAN handling, and motor- controller actuation through I ² C-controlled DAC and GPIO control.",
+      "Developed cellular telemetry pipeline using Digi XBee Cat and Soracom SIM’s to transmit CAN data to cloud- hosted backend. Built firmware to support XBee library API’s, CAN message UART forwarding, and developed Python scripts for modem configurations, debugging, and TCP testing.",
       "Built an STM32 bootloader for remote firmware updates over CAN, with CRC validation, resumable flashing, and safe application handoff.",
-      "Designed a FreeRTOS-based cruise control system, using a PI controller with real-time force modeling (drag, rolling resistance, hill climbing) for speed regulation.",
-      "Developed STM32 validation infrastructure with Ceedling unit tests, Python-based CAN/state simulation, and hardware test firmware to validate PCB GPIO and serial communication interfaces.",
-      "Developed Telemetry Board firmware for cellular/radio communication, bridging vehicle CAN data over UART with message filtering and rate limiting for bandwidth-efficient transmission.",
-      "Built a Raspberry Pi/Python telemetry gateway to process and stream vehicle CAN telemetry over Ethernet/IP to InfluxDB/Grafana with under 2-second end-to-end latency.",
-      "Implemented GPS data acquisition firmware as a FreeRTOS task that parsed NMEA sentences (GGA, GLL, GSA, RMC, VTG, GSV), validated checksums, and packaged results into CAN frames."
+      "Developed STM32 Telemetry Board firmware to transmit CAN Bus data to cellular and radio peripherals, filtering messages to reduce bandwidth usage and handling data transmission over UART.",
+      "Developed STM32 validation infrastructure with Ceedling unit tests, Python-based CAN/state simulation, and hardware test firmware to validate PCB GPIO and serial communication interfaces."
     ],
     "tags": []
   }
@@ -57,32 +67,20 @@ export const resumeEducation: Education[] = [];
 
 export const resumeSkills: string[] = [
   "C",
-  "C++",
   "Python",
-  "SystemVerilog",
-  "ARM Assembly",
-  "MATLAB/Simulink",
-  "STM32",
-  "ESP32",
-  "FreeRTOS",
-  "Zephyr RTOS",
-  "device drivers",
-  "HALs",
-  "interrupts",
-  "DMA",
   "CMake",
-  "CAN",
-  "UART",
-  "I2C",
-  "SPI",
-  "GDB",
-  "J-Link",
-  "logic analyzer",
-  "oscilloscope",
   "Git",
   "GitHub Actions",
-  "Make",
-  "KiCad"
+  "Ceedling",
+  "2",
+  "STM32 (Cortex-M)",
+  "FreeRTOS",
+  "Zephyr",
+  "CAN",
+  "I C",
+  "UART",
+  "DMA",
+  "Devicetree"
 ];
 
 export default resumeExperiences;

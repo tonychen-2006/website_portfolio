@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="760" height="640" fill="#0b0f12"/>
+  <text x="380" y="34" fill="#f4f7f9" font-size="18" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600">Custom RTOS: a new task's stack before its first run</text>
+
+  <text x="60" y="72" fill="#8b949e" font-size="12">high address (stack + stack_words)</text>
+
+  <!-- hardware frame -->
+  <g font-size="14">
+    <rect x="60" y="82" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="105" fill="#f4f7f9">xPSR = 0x01000000</text>
+    <rect x="60" y="118" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="141" fill="#f4f7f9">PC   = task entry</text>
+    <rect x="60" y="154" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="177" fill="#f4f7f9">LR   = task_return_trap</text>
+    <rect x="60" y="190" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="213" fill="#f4f7f9">R12  = 0</text>
+    <rect x="60" y="226" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="249" fill="#f4f7f9">R3, R2, R1 = 0</text>
+    <rect x="60" y="262" width="300" height="36" fill="#1b2a38" stroke="#5b8bb5"/><text x="74" y="285" fill="#f4f7f9">R0   = task argument</text>
+  </g>
+
+  <!-- software frame -->
+  <g font-size="14">
+    <rect x="60" y="298" width="300" height="36" fill="#2a2433" stroke="#a083c9"/><text x="74" y="321" fill="#f4f7f9">R11 … R8 = 0</text>
+    <rect x="60" y="334" width="300" height="36" fill="#2a2433" stroke="#a083c9"/><text x="74" y="357" fill="#f4f7f9">R7 … R4  = 0</text>
+  </g>
+
+  <!-- free stack -->
+  <rect x="60" y="370" width="300" height="150" fill="#11161b" stroke="#30343a" stroke-dasharray="4 4"/>
+  <text x="210" y="440" fill="#8b949e" font-size="14" text-anchor="middle">unused: 0xA5A5A5A5 fill</text>
+  <text x="210" y="460" fill="#8b949e" font-size="12" text-anchor="middle">(scanned for high-water mark)</text>
+
+  <!-- canary -->
+  <rect x="60" y="520" width="300" height="36" fill="#3a1d1d" stroke="#c96b6b"/><text x="74" y="543" fill="#f4f7f9" font-size="14">stack[0] = 0xC0DEF00D canary</text>
+  <text x="60" y="578" fill="#8b949e" font-size="12">low address (stack)</text>
+
+  <!-- task->sp arrow -->
+  <text x="368" y="368" fill="#f4f7f9" font-size="13">◀ task-&gt;sp points at R4 (first word of the TCB)</text>
+
+  <!-- braces / labels -->
+  <g font-family="system-ui, sans-serif">
+    <line x1="384" y1="86" x2="384" y2="294" stroke="#5b8bb5" stroke-width="2"/>
+    <text x="398" y="170" fill="#5b8bb5" font-size="14" font-weight="600">Hardware frame (8 words)</text>
+    <text x="398" y="190" fill="#c9d1d9" font-size="12">Popped automatically by the CPU on</text>
+    <text x="398" y="206" fill="#c9d1d9" font-size="12">exception return (EXC_RETURN 0xFFFFFFFD).</text>
+    <text x="398" y="222" fill="#c9d1d9" font-size="12">Thumb bit in xPSR must be set.</text>
+
+    <line x1="384" y1="302" x2="384" y2="338" stroke="#a083c9" stroke-width="2"/>
+    <text x="398" y="314" fill="#a083c9" font-size="14" font-weight="600">Software frame (8 words)</text>
+    <text x="398" y="330" fill="#c9d1d9" font-size="12">Restored by PendSV: ldmia r0!, {r4-r11}</text>
+
+    <text x="398" y="543" fill="#c96b6b" font-size="14" font-weight="600">Checked on every context switch</text>
+    <text x="398" y="562" fill="#c9d1d9" font-size="12">Overwritten canary → kernel_panic(STACK)</text>
+  </g>
+
+  <text x="380" y="620" fill="#8b949e" font-size="12" text-anchor="middle" font-family="system-ui, sans-serif">Built by task_port_prepare_stack() in src/port/cortex_m3/port.c</text>
+</svg>
