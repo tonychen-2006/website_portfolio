@@ -1,0 +1,5 @@
+# Revalidate built assets on every visit (cheap 304 when unchanged).
+# Without this, a browser that requests a new asset mid-deploy can cache the
+# SPA fallback HTML as the stylesheet for 4 hours and render the site unstyled.
+/assets/*
+  Cache-Control: no-cache
