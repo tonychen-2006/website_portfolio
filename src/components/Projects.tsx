@@ -8,7 +8,7 @@ type Tab = ProjectCategory | "all";
 const TABS: { key: Tab; label: string }[] = [
   { key: "all", label: "All" },
   { key: "design-team", label: "Design Team" },
-  { key: "course", label: "Courses" },
+  // { key: "course", label: "Courses" },
   { key: "personal", label: "Personal" },
 ];
 

@@ -147,46 +147,46 @@ const projects: Project[] = [
     githubUrl: "https://github.com/tonychen-2006/fpga-gpu",
     category: "personal",
   },
-  {
-    id: 5,
-    title: "FPGA Tron — Light-Cycle Game",
-    summary: "Tron light-cycle game running on an FPGA with VGA output and a lookahead AI opponent.",
-    description: [
-      "160×120 pixel VGA arena running on a Nios V (RISC-V) soft processor on the Intel DE10-Lite FPGA in bare-metal C.",
-      "Interrupt-driven player input, KEY0/KEY1 pushbuttons queue turns that resolve at the next game tick and speed selected via slide switches.",
-      "Lookahead AI opponent, collisions with walls, obstacles, or trails end a round and simultaneous head-on collision scores a draw.",
-      "Scores displayed live on 7-segment HEX displays; full-screen colour flash signals the end of a 9-round match.",
-    ],
-    tools: ["C", "Nios V (RISC-V)", "Intel DE10-Lite", "VGA", "FPGA", "Makefile"],
-    images: [
-      {
-        src: "/projects/tron/tron.jpeg",
-        alt: "FPGA Tron light-cycle game running on VGA display",
-      },
-    ],
-    githubUrl: "https://github.com/tonychen-2006/fpga_tron_game",
-    category: "course",
-  },
-  {
-    id: 6,
-    title: "RISC-V Single-Cycle CPU",
-    summary: "A complete RV32I-subset CPU implemented in SystemVerilog and verified on an Intel FPGA.",
-    description: [
-      "Classic single-cycle architecture (Harris & Harris): every instruction completes in one clock cycle with no pipelining or caching.",
-      "Controller split into a main decoder (opcode → control signals) and ALU decoder (funct3/funct7 → ALUControl), directing a datapath with a 32×32-bit register file, sign-extender, ALU, and result mux.",
-      "Supports R-type (add, sub, and, or, slt), I-type (lw, addi, andi, ori, slti), S-type (sw), B-type (beq), and J-type (jal) instructions.",
-      "DE-board peripherals (LEDs, HEX displays, slide switches) exposed via MMIO at 0xFF200000; correctness verified with a self-checking SystemVerilog testbench and a hand-assembled assembly demo.",
-    ],
-    tools: ["SystemVerilog", "RISC-V Assembly", "ModelSim / QuestaSim", "Intel DE10-Lite", "FPGA"],
-    images: [
-      {
-        src: "/projects/riscv-cpu/riscv.jpeg",
-        alt: "RISC-V single-cycle CPU block diagram and FPGA board",
-      },
-    ],
-    githubUrl: "https://github.com/tonychen-2006/riscv_cpu_single_cycle",
-    category: "course",
-  },
+  // {
+  //   id: 5,
+  //   title: "FPGA Tron — Light-Cycle Game",
+  //   summary: "Tron light-cycle game running on an FPGA with VGA output and a lookahead AI opponent.",
+  //   description: [
+  //     "160×120 pixel VGA arena running on a Nios V (RISC-V) soft processor on the Intel DE10-Lite FPGA in bare-metal C.",
+  //     "Interrupt-driven player input, KEY0/KEY1 pushbuttons queue turns that resolve at the next game tick and speed selected via slide switches.",
+  //     "Lookahead AI opponent, collisions with walls, obstacles, or trails end a round and simultaneous head-on collision scores a draw.",
+  //     "Scores displayed live on 7-segment HEX displays; full-screen colour flash signals the end of a 9-round match.",
+  //   ],
+  //   tools: ["C", "Nios V (RISC-V)", "Intel DE10-Lite", "VGA", "FPGA", "Makefile"],
+  //   images: [
+  //     {
+  //       src: "/projects/tron/tron.jpeg",
+  //       alt: "FPGA Tron light-cycle game running on VGA display",
+  //     },
+  //   ],
+  //   githubUrl: "https://github.com/tonychen-2006/fpga_tron_game",
+  //   category: "course",
+  // },
+  // {
+  //   id: 6,
+  //   title: "RISC-V Single-Cycle CPU",
+  //   summary: "A complete RV32I-subset CPU implemented in SystemVerilog and verified on an Intel FPGA.",
+  //   description: [
+  //     "Classic single-cycle architecture (Harris & Harris): every instruction completes in one clock cycle with no pipelining or caching.",
+  //     "Controller split into a main decoder (opcode → control signals) and ALU decoder (funct3/funct7 → ALUControl), directing a datapath with a 32×32-bit register file, sign-extender, ALU, and result mux.",
+  //     "Supports R-type (add, sub, and, or, slt), I-type (lw, addi, andi, ori, slti), S-type (sw), B-type (beq), and J-type (jal) instructions.",
+  //     "DE-board peripherals (LEDs, HEX displays, slide switches) exposed via MMIO at 0xFF200000; correctness verified with a self-checking SystemVerilog testbench and a hand-assembled assembly demo.",
+  //   ],
+  //   tools: ["SystemVerilog", "RISC-V Assembly", "ModelSim / QuestaSim", "Intel DE10-Lite", "FPGA"],
+  //   images: [
+  //     {
+  //       src: "/projects/riscv-cpu/riscv.jpeg",
+  //       alt: "RISC-V single-cycle CPU block diagram and FPGA board",
+  //     },
+  //   ],
+  //   githubUrl: "https://github.com/tonychen-2006/riscv_cpu_single_cycle",
+  //   category: "course",
+  // },
   {
     id: 7,
     title: "Music Sync — GoPro × Apple Music Bridge",
@@ -207,25 +207,25 @@ const projects: Project[] = [
     githubUrl: "https://github.com/tonychen-2006/music_sync",
     category: "personal",
   },
-  {
-    id: 8,
-    title: "Custom Heap Allocator",
-    summary: "A from-scratch dynamic memory allocator in C with block splitting, coalescing, and alignment.",
-    description: [
-      "Implemented malloc, free, and realloc from scratch in C, supporting block splitting on allocation and immediate coalescing of adjacent free blocks to reduce heap fragmentation.",
-      "Designed a free-list metadata structure (header/footer boundary tags) to enable O(1) coalescing and efficient heap traversal without scanning all allocated blocks.",
-      "Enforced 8-byte alignment on all allocations and validated correctness with a heap consistency checker that detects overlapping blocks, invalid pointers, and list invariant violations.",
-    ],
-    tools: ["C", "GDB", "Valgrind", "Linux"],
-    images: [
-      {
-        src: "/projects/heap-allocator/malloc.png",
-        alt: "Custom heap allocator memory block diagram",
-      },
-    ],
-    githubUrl: "https://github.com/tonychen-2006/heap_allocation/tree/main",
-    category: "course",
-  },
+  // {
+  //   id: 8,
+  //   title: "Custom Heap Allocator",
+  //   summary: "A from-scratch dynamic memory allocator in C with block splitting, coalescing, and alignment.",
+  //   description: [
+  //     "Implemented malloc, free, and realloc from scratch in C, supporting block splitting on allocation and immediate coalescing of adjacent free blocks to reduce heap fragmentation.",
+  //     "Designed a free-list metadata structure (header/footer boundary tags) to enable O(1) coalescing and efficient heap traversal without scanning all allocated blocks.",
+  //     "Enforced 8-byte alignment on all allocations and validated correctness with a heap consistency checker that detects overlapping blocks, invalid pointers, and list invariant violations.",
+  //   ],
+  //   tools: ["C", "GDB", "Valgrind", "Linux"],
+  //   images: [
+  //     {
+  //       src: "/projects/heap-allocator/malloc.png",
+  //       alt: "Custom heap allocator memory block diagram",
+  //     },
+  //   ],
+  //   githubUrl: "https://github.com/tonychen-2006/heap_allocation/tree/main",
+  //   category: "course",
+  // },
 ];
 
 export default projects;
